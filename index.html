@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="th">
+<head>
+    <link rel="icon" type="image/png" sizes="96x96" href="icon.png?v=2">
+    <link rel="shortcut icon" type="image/png" href="icon.png?v=2">
+    <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Minecraft Smart Converter</title>
+  <meta name="description" content="เว็บแปลงนามสกุลและแพ็กไฟล์สำหรับสาย Minecraft แบบ Smart Convert รองรับลากไฟล์และโฟลเดอร์หลายรายการ" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="bg-layer bg-grid" aria-hidden="true"></div>
+  <div class="bg-layer bg-aurora-a" aria-hidden="true"></div>
+  <div class="bg-layer bg-aurora-b" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-wrap">
+        <img class="brand-icon" src="./icon.png?v=2" alt="Minecraft Smart Converter logo" />
+        <div>
+          <p class="brand-sub">Minecraft Workflow</p>
+          <h1 class="brand-title">Smart Converter</h1>
+        </div>
+      </div>
+      <div class="topbar-badge">แปลงนามสกุลไฟล์</div>
+    </header>
+
+    <main>
+      <section id="dropScreen" class="screen is-active">
+        <div class="hero-card reveal-up">
+          <h2>ลากไฟล์หรือโฟลเดอร์มาวาง แล้วแปลงได้ทันที</h2>
+          <p>
+            เว็บนี้ออกแบบมาสำหรับงาน Minecraft PE โดยเฉพาะ:
+            แพ็กเป็น ZIP ก่อน แล้วค่อยเปลี่ยนนามสกุลเป็น .mcaddon / .mcpack / .mcworld
+            เพื่อให้โอกาสนำเข้าเกมได้ถูกต้องมากที่สุด
+          </p>
+
+          <div class="hero-action-row">
+            <button id="pickFilesBtn" class="btn btn-primary" type="button">เลือกหลายไฟล์</button>
+            <button id="pickFolderBtn" class="btn btn-secondary" type="button">เลือกโฟลเดอร์</button>
+            <button id="clearBtn" class="btn btn-ghost" type="button">ล้างทั้งหมด</button>
+          </div>
+
+          <div id="dropZone" class="drop-zone" role="button" tabindex="0" aria-label="พื้นที่ลากไฟล์และโฟลเดอร์">
+            <div class="drop-zone-glow" aria-hidden="true"></div>
+            <p class="drop-title">Drop Zone</p>
+            <p class="drop-main">ลากไฟล์/โฟลเดอร์จากเครื่องมาวางที่นี่</p>
+            <p class="drop-sub">รองรับหลายไฟล์ หลายโฟลเดอร์ และการวิเคราะห์โครงสร้างภายในอัตโนมัติ</p>
+          </div>
+
+          <div class="quick-notes">
+            <span class="note-chip">Smart Convert</span>
+            <span class="note-chip">โหมด Minecraft</span>
+            <span class="note-chip">ผลลัพธ์ไฟล์เดียว</span>
+          </div>
+
+          <p id="intakeHint" class="hint-text">ยังไม่มีข้อมูลที่นำเข้า</p>
+        </div>
+      </section>
+
+      <section id="workScreen" class="screen">
+        <div class="work-head reveal-up">
+          <div>
+            <h2>ศูนย์แปลงนามสกุล</h2>
+            <p>ตรวจสอบไฟล์ก่อนแปลง แล้วกดแปลงในครั้งเดียว</p>
+          </div>
+          <div class="work-head-actions">
+            <button id="addFilesBtn2" class="btn btn-secondary" type="button">เพิ่มไฟล์</button>
+            <button id="addFolderBtn2" class="btn btn-secondary" type="button">เพิ่มโฟลเดอร์</button>
+            <button id="startOverBtn" class="btn btn-ghost" type="button">เริ่มใหม่</button>
+          </div>
+        </div>
+
+        <div class="stats-grid reveal-up" style="--delay: 0.08s;">
+          <article class="stat-card">
+            <p class="stat-label">จำนวนไฟล์ทั้งหมด</p>
+            <p id="totalFiles" class="stat-value">0</p>
+          </article>
+          <article class="stat-card">
+            <p class="stat-label">จำนวนโฟลเดอร์ทั้งหมด</p>
+            <p id="totalFolders" class="stat-value">0</p>
+          </article>
+          <article class="stat-card">
+            <p class="stat-label">ขนาดรวม</p>
+            <p id="totalSize" class="stat-value">0 B</p>
+          </article>
+          <article class="stat-card">
+            <p class="stat-label">ชนิดไฟล์หลัก</p>
+            <p id="mainTypes" class="stat-value stat-value-sm">-</p>
+          </article>
+        </div>
+
+        <div class="work-grid reveal-up" style="--delay: 0.12s;">
+          <section class="panel file-panel">
+            <div class="panel-head">
+              <h3>สิ่งที่อยู่ในชุดงาน</h3>
+              <p id="analyzeHint">ระบบจะคำนวณขนาดและโครงสร้างโดยอัตโนมัติ</p>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Path</th>
+                    <th>Ext</th>
+                    <th>Size</th>
+                  </tr>
+                </thead>
+                <tbody id="fileTableBody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="panel convert-panel">
+            <div class="panel-head">
+              <h3>ตั้งค่าการแปลง</h3>
+              <p>ผลลัพธ์จะถูกรวมเป็นไฟล์เดียวตามที่คุณเลือก</p>
+            </div>
+
+            <label class="field">
+              <span>ชื่อไฟล์ผลลัพธ์</span>
+              <input id="outputName" type="text" placeholder="เช่น my-addon-package" />
+            </label>
+
+            <label class="field">
+              <span>นามสกุลปลายทาง</span>
+              <select id="targetExt">
+                <option value="mcaddon">mcaddon (แนะนำสำหรับ Add-On แพ็กคู่)</option>
+                <option value="mcpack">mcpack (แนะนำสำหรับแพ็กเดี่ยว)</option>
+                <option value="mcworld">mcworld (แนะนำสำหรับโลกเกม)</option>
+                <option value="zip">zip</option>
+                <option value="7z">7z</option>
+                <option value="rar">rar</option>
+                <option value="custom">กำหนดเอง</option>
+              </select>
+            </label>
+
+            <label id="customExtWrap" class="field hidden">
+              <span>นามสกุลกำหนดเอง</span>
+              <input id="customExtInput" type="text" placeholder="เช่น txt หรือ pak" />
+            </label>
+
+            <label class="switch-row">
+              <input id="minecraftMode" type="checkbox" checked />
+              <span>เปิดโหมด Minecraft Smart (ZIP ก่อน แล้วค่อยเปลี่ยนนามสกุล)</span>
+            </label>
+
+            <div id="ruleHint" class="rule-hint"></div>
+
+            <button id="convertBtn" class="btn btn-primary btn-wide" type="button">เริ่มแปลงไฟล์</button>
+
+            <div id="progressWrap" class="progress-wrap hidden" aria-live="polite">
+              <div class="progress-bar-shell">
+                <div id="progressBar" class="progress-bar-fill"></div>
+              </div>
+              <p id="progressText">กำลังเตรียมข้อมูล...</p>
+            </div>
+
+            <div id="convertLog" class="convert-log" aria-live="polite"></div>
+            <button id="downloadBtn" class="btn btn-glow btn-wide hidden" type="button">ดาวน์โหลดไฟล์ผลลัพธ์</button>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer-note">
+      <p>
+        หมายเหตุ: เว็บนี้เป็น Smart Convert แบบฝั่ง Browser (Client-Side)
+        เหมาะกับการแพ็กไฟล์และเปลี่ยนนามสกุลเพื่อ workflow Minecraft เป็นหลัก
+      </p>
+    </footer>
+  </div>
+
+  <input id="fileInput" type="file" multiple hidden />
+  <input id="folderInput" type="file" webkitdirectory directory multiple hidden />
+
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script src="./script.js"></script>
+</body>
+</html>
